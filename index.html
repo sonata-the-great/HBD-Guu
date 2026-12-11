@@ -140,7 +140,14 @@ function blinkLoop(){blinkT=setTimeout(()=>{const a=$('.screen.on .breath')?.par
  blinkLoop()},2200+Math.random()*3800);}
 
 /* ---- audio ---- */
-function play(a){try{const p=a.play();if(p)p.catch(()=>{})}catch(e){}}
+function play(a){
+ try{
+  const p=a.play();
+  if(p) p.catch(err=>console.error('Audio error:',err));
+ }catch(e){
+  console.error('Audio error:',e);
+ }
+}
 function fade(a,to,ms){clearInterval(a._f);const from=a.volume,t0=performance.now();
  a._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=from+(to-from)*k;if(k===1)clearInterval(a._f)},50);}
 const SFX=1; /* effect loudness */
@@ -171,11 +178,32 @@ candles.forEach(c=>c.addEventListener('click',()=>blow(c)));
 
 /* ---- character, envelope, letter ---- */
 $('.boy').addEventListener('click',()=>{if(state==='boy'&&ready())go('letter')});
-envBtn.addEventListener('click',()=>{if(state!=='letter'||!ready()||envBtn.hidden)return;
+
+envBtn.addEventListener('click',()=>{
+ if(state!=='letter'||!ready()||envBtn.hidden)return;
+
  envBtn.hidden=envHint.hidden=true;
- fade(hb,.4,2000);song.volume=0;play(song);fade(song,1,2500);
+
+ // Stop Happy Birthday music
+ hb.pause();
+ hb.currentTime=0;
+
+ // Play Perfect from 3:25
+ song.pause();
+ song.currentTime=205;
+ song.volume=1;
+ play(song);
+
  env.classList.add('open');
- later(()=>{env.classList.add('gone');wrap.classList.add('show');wrap.inert=false;burst(30)},calm?150:1650);});
+
+ later(()=>{
+  env.classList.add('gone');
+  wrap.classList.add('show');
+  wrap.inert=false;
+  burst(30);
+ },calm?150:1650);
+});
+ 
 $('#next').addEventListener('click',()=>{if(state==='letter')go('love')});
 
 /* ---- love question ---- */
