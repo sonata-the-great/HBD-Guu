@@ -159,7 +159,7 @@ function play(a){if(a.error)a.load(); /* retry after a failed load */
 function seekSong(){if(!seekPending||song.readyState<1)return;seekPending=false;
  if(song.duration>SONG_START)song.currentTime=SONG_START;
  else{song.muted=false;audioLog(song,`only ${Math.round(song.duration)}s long, cannot start at ${SONG_START}s`,true)}}
-function startSong(){hb.pause();hb.currentTime=0;
+function startSong(){hb.pause();hb.currentTime=37;
  seekPending=true;song.muted=true; /* silent until the seek lands */
  song.volume=0;play(song);seekSong();fade(song,1,2500);}
 song.addEventListener('loadedmetadata',seekSong);
